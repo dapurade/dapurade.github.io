@@ -19,7 +19,7 @@ small{color:#6b7592}.big{font-size:22px;font-weight:700;color:var(--b)}.low{colo
 #ov video{width:100%;max-height:70vh}
 pre{font:12px/1.3 monospace;background:#f6f7fb;padding:8px;overflow:auto}
 #tq{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#16213a;color:#fff;padding:9px 16px;border-radius:20px;z-index:40;display:none}
-#rc{display:none}
+.ck{display:flex;align-items:center;gap:8px;padding:6px 0}.ck input{width:auto;margin:0}#rc{display:none}
 @media print{body>*:not(#rc){display:none!important}#rc{display:block;font:12px monospace;white-space:pre;width:58mm}}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><b>Kasirra</b><span id="sn"></span></header>
@@ -28,8 +28,8 @@ pre{font:12px/1.3 monospace;background:#f6f7fb;padding:8px;overflow:auto}
 <div id="ov"></div><div id="md"></div><div id="tq"></div><div id="rc"></div>
 <script>
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db,P=[],S=[],cart=[],disc=0,ch,strm,ip,bq='',bc='',U,cfg=Object.assign({name:'Toko Saya',addr:'',foot:'Terima kasih',w:32,pm:'ble',users:[]},JSON.parse(localStorage.kasirra||'{}'));
-const save=()=>localStorage.kasirra=JSON.stringify(cfg);
+let db,P=[],S=[],cart=[],disc=0,ch,strm,ip,bq='',bc='',U,cfg=Object.assign({name:'Toko Saya',addr:'',foot:'Terima kasih',w:32,pm:'ble',users:[],sf:1,sh:0,sa:0,sb:1,sm:0,sl:4,sk:'environment',lo:0,lg:'',lz:60,lt:140,li:0},JSON.parse(localStorage.kasirra||'{}'));
+const save=()=>{try{localStorage.kasirra=JSON.stringify(cfg)}catch{toast('Penyimpanan penuh, pakai logo yang lebih kecil')}};
 const opendb=()=>new Promise(r=>{const q=indexedDB.open('kasirra',1);q.onupgradeneeded=()=>['p','s'].forEach(n=>q.result.createObjectStore(n,{keyPath:'id'}));q.onsuccess=()=>{db=q.result;r()}});
 const all=n=>new Promise(r=>{const q=db.transaction(n).objectStore(n).getAll();q.onsuccess=()=>r(q.result)});
 const put=(n,o)=>db.transaction(n,'readwrite').objectStore(n).put(o);
@@ -41,12 +41,12 @@ const sum=()=>cart.reduce((a,l)=>a+l.h*l.q,0),total=()=>Math.max(0,sum()-disc);
 
 /* KASIR */
 function vK(){
-m.innerHTML=`<div class=c><div class=row><input id=sc placeholder="Scan atau ketik barcode / nama barang" autocomplete=off><button class="btn o f0" onclick="cam(addB)">📷</button></div><div id=sg></div></div><div class=c id=ct></div>`;
+m.innerHTML=`<div class=c><div class=row><input id=sc placeholder="Scan atau ketik barcode / nama barang" autocomplete=off><button class="btn o f0" onclick="cam(addB,cfg.sm)">📷</button></div><div id=sg></div></div><div class=c id=ct></div>`;
 sc.onkeydown=e=>{if(e.key==='Enter'){addB(sc.value.trim());sc.value='';sg.innerHTML=''}};
 sc.oninput=()=>{const q=sc.value.toLowerCase();sg.innerHTML=q.length<2?'':P.filter(p=>p.n.toLowerCase().includes(q)||p.b.includes(q)).slice(0,6).map(p=>`<div class=it onclick="add('${p.id}');sc.value='';sg.innerHTML='';sc.focus()"><span>${esc(p.n)}<br><small>Stok ${p.s}</small></span><b>${rp(p.h)}</b></div>`).join('')};
-drawCart();sc.focus()}
+const o=sc.oninput;sc.oninput=()=>{o();clearTimeout(sc.t);if(cfg.sa&&sc.value.length>=cfg.sl)sc.t=setTimeout(()=>{const v=sc.value.trim();if(P.some(p=>p.b===v)){addB(v);sc.value='';sg.innerHTML=''}},120)};if(cfg.sh)sc.inputMode='none';drawCart();cfg.sf&&sc.focus()}
 function addB(c){if(!c)return;const p=P.find(x=>x.b===c)||(P.filter(x=>x.n.toLowerCase()===c.toLowerCase()).length==1&&P.find(x=>x.n.toLowerCase()===c.toLowerCase()));p?add(p.id):toast('Barang tidak ditemukan: '+c)}
-function add(id){const p=P.find(x=>x.id==id),l=cart.find(x=>x.id==id);if((l?l.q:0)+1>p.s)return toast('Stok '+p.n+' habis');l?l.q++:cart.push({id:p.id,n:p.n,h:p.h,k:p.k,c:p.c,q:1});drawCart()}
+function add(id){const p=P.find(x=>x.id==id),l=cart.find(x=>x.id==id);if((l?l.q:0)+1>p.s)return toast('Stok '+p.n+' habis');l?l.q++:cart.push({id:p.id,n:p.n,h:p.h,k:p.k,c:p.c,q:1});drawCart();beep();toast('+ '+p.n)}
 function qty(id,d){const l=cart.find(x=>x.id==id),p=P.find(x=>x.id==id);if(d>0&&l.q+1>p.s)return toast('Stok tidak cukup');l.q+=d;if(l.q<1)cart=cart.filter(x=>x!==l);drawCart()}
 function drawCart(){ct.innerHTML=(cart.length?cart.map(l=>`<div class=it><span>${esc(l.n)}<br><small>${rp(l.h)}</small></span><span class=row style="flex:0 0 auto"><button class="btn g f0" onclick="qty('${l.id}',-1)">−</button><b>${l.q}</b><button class="btn g f0" onclick="qty('${l.id}',1)">+</button></span></div>`).join(''):'<small>Keranjang kosong. Scan barcode atau cari barang di atas.</small>')+
 `<div class="row sp" style="margin-top:8px"><span>Diskon (Rp)</span><input type=number inputmode=numeric value=${disc||''} oninput="disc=+this.value||0;tot()"></div><div class="row sp"><span>Total</span><span class=big id=tt style="text-align:right"></span></div>
@@ -60,11 +60,11 @@ function rcpt(s){const W=cfg.w,L=(a,b)=>a+' '.repeat(Math.max(1,W-a.length-b.len
 const o=[c(cfg.name),...(cfg.addr?[c(cfg.addr)]:[]),l,new Date(s.t).toLocaleString('id-ID'),'No: '+String(s.id).slice(-6),...(s.u?['Kasir: '+s.u]:[]),l];
 s.it.forEach(i=>{o.push(i.n.slice(0,W));o.push(L(` ${i.q} x ${f(i.h)}`,f(i.q*i.h)))});
 o.push(l,L('Subtotal',rp(s.sub)));if(s.d)o.push(L('Diskon','-'+rp(s.d)));o.push(L('TOTAL',rp(s.tot)),L('Bayar',rp(s.pay)),L('Kembali',rp(s.pay-s.tot)),l,c(cfg.foot),'');return o.join('\n')}
-function showRc(s,auto){modal(`<h3>${auto?'Transaksi berhasil':'Detail transaksi'}</h3>${s.v?`<b class=low>Dibatalkan oleh ${esc(s.v)}</b>`:''}<pre>${esc(rcpt(s))}</pre><div class=row><button class="btn g" onclick=cl()>Tutup</button>${!auto&&!s.v&&U.r=='admin'?`<button class="btn r" onclick="voidS(${s.id})">Batalkan</button>`:''}<button class="btn o" onclick="prn(${s.id})">Cetak struk</button></div>`)}
+function showRc(s,auto){modal(`<h3>${auto?'Transaksi berhasil':'Detail transaksi'}</h3>${s.v?`<b class=low>Dibatalkan oleh ${esc(s.v)}</b>`:''}${cfg.lo&&cfg.lg?`<img src="${cfg.lg}" style="display:block;margin:0 auto 6px;width:${cfg.lz}%;max-width:100%">`:''}<pre>${esc(rcpt(s))}</pre><div class=row><button class="btn g" onclick=cl()>Tutup</button>${!auto&&!s.v&&U.r=='admin'?`<button class="btn r" onclick="voidS(${s.id})">Batalkan</button>`:''}<button class="btn o" onclick="prn(${s.id})">Cetak struk</button></div>`)}
 async function prn(id){const s=S.find(x=>x.id==id);const txt=rcpt(s).replace(/[^\x20-\x7E\n]/g,'?');
-try{if(cfg.pm=='web'){rc.textContent=txt;print();return}
-const b=new Uint8Array([27,64,...new TextEncoder().encode(txt+'\n\n\n'),29,86,66,0]);
-if(cfg.pm=='rawbt'){location.href='rawbt:base64,'+btoa(String.fromCharCode(...b));return}
+try{if(cfg.pm=='web'){rc.innerHTML=(cfg.lo&&cfg.lg?`<img src="${cfg.lg}" style="display:block;margin:0 auto;width:${cfg.lz}%">`:'')+esc(txt);print();return}
+const lg=cfg.lo&&cfg.lg?[27,97,1,...raster(await limg(cfg.lg)).bytes,10,27,97,0]:[];const b=new Uint8Array([27,64,...lg,...new TextEncoder().encode(txt+'\n\n\n'),29,86,66,0]);
+if(cfg.pm=='rawbt'){location.href='rawbt:base64,'+b64(b);return}
 await ble(b);toast('Struk dikirim ke printer')}catch(e){toast('Gagal cetak: '+e.message)}}
 async function conn(){if(!navigator.bluetooth)throw Error('Browser tidak mendukung Bluetooth');
 const U=['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ffe0-0000-1000-8000-00805f9b34fb'];
@@ -74,10 +74,10 @@ throw Error('Printer ini bukan tipe BLE. Pakai mode RawBT.')}
 async function ble(b){if(!ch)await conn();const nr=ch.properties.writeWithoutResponse;for(let i=0;i<b.length;i+=100){const k=b.slice(i,i+100);await(nr?ch.writeValueWithoutResponse(k):ch.writeValue(k));await new Promise(r=>setTimeout(r,30))}}
 
 /* KAMERA */
-async function cam(cb){if(!('BarcodeDetector' in window))return toast('Scan kamera butuh Chrome Android terbaru');
+async function cam(cb,multi){if(!('BarcodeDetector' in window))return toast('Scan kamera butuh Chrome Android terbaru');
 ov.innerHTML='<video playsinline muted></video><button class="btn r" onclick=stopCam()>Tutup</button>';ov.style.display='flex';
-try{strm=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=ov.firstChild;v.srcObject=strm;await v.play();const D=new BarcodeDetector();
-(async function lp(){if(!strm)return;try{const r=await D.detect(v);if(r.length){const c=r[0].rawValue;stopCam();navigator.vibrate&&navigator.vibrate(80);cb(c);return}}catch{}setTimeout(lp,200)})()}catch(e){stopCam();toast('Kamera tidak bisa dibuka')}}
+try{strm=await navigator.mediaDevices.getUserMedia({video:{facingMode:cfg.sk||'environment'}});const v=ov.firstChild;v.srcObject=strm;await v.play();const D=new BarcodeDetector();
+(async function lp(){if(!strm)return;try{const r=await D.detect(v);if(r.length){const c=r[0].rawValue;if(multi){if(c!=cam.l||Date.now()-cam.t>1500){cam.l=c;cam.t=Date.now();navigator.vibrate&&navigator.vibrate(80);cb(c)}}else{stopCam();navigator.vibrate&&navigator.vibrate(80);cb(c);return}}}catch{}setTimeout(lp,200)})()}catch(e){stopCam();toast('Kamera tidak bisa dibuka')}}
 function stopCam(){strm&&strm.getTracks().forEach(t=>t.stop());strm=0;ov.style.display='none'}
 
 /* BARANG */
@@ -108,14 +108,38 @@ dl('laporan-kasirra.csv',r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"')
 function vP(){m.innerHTML=`<div class=c><h4 style="margin-top:0">Toko</h4><input id=cn placeholder="Nama toko" value="${esc(cfg.name)}"><input id=ca placeholder="Alamat / telepon" value="${esc(cfg.addr)}"><input id=cf placeholder="Pesan di bawah struk" value="${esc(cfg.foot)}"></div>
 <div class=c><h4 style="margin-top:0">Printer</h4><select id=cm><option value=ble>Bluetooth langsung (printer BLE)<option value=rawbt>Lewat aplikasi RawBT (Bluetooth klasik)<option value=web>Cetak browser</select><select id=cw><option value=32>Kertas 58 mm<option value=48>Kertas 80 mm</select>
 <div class=row><button class="btn g" onclick="saveCfg();conn().then(n=>toast('Terhubung: '+n)).catch(e=>toast(e.message))">Hubungkan printer</button><button class="btn g" onclick=testP()>Cetak tes</button></div><small>${cfg.pn?'Terakhir: '+esc(cfg.pn):'Belum ada printer terhubung'}</small></div>
+<div class=c><h4 style="margin-top:0">Scanner barcode</h4>
+<label class=ck><input type=checkbox id=sf>Fokus otomatis ke kolom scan di Kasir</label>
+<label class=ck><input type=checkbox id=sh>Sembunyikan keyboard layar di kolom scan (scanner fisik)</label>
+<label class=ck><input type=checkbox id=sa>Tambah otomatis tanpa Enter (scanner tanpa tombol Enter)</label>
+<label class=ck><input type=checkbox id=sb>Bunyi bip saat barang terbaca</label>
+<label class=ck><input type=checkbox id=sm>Kamera tetap terbuka untuk scan beruntun</label>
+<div class=row><div>Panjang barcode minimum<input id=sl type=number inputmode=numeric></div><div>Kamera<select id=sk><option value=environment>Belakang<option value=user>Depan</select></div></div>
+<input id=ts placeholder="Uji scanner: scan barang di sini lalu Enter" onkeydown="if(event.key=='Enter'){tr.textContent='Terbaca: '+this.value+' ('+this.value.length+' karakter)';this.value=''}"><small id=tr>Kalau tidak ada hasil, cek mode scanner (harus mode keyboard/HID).</small></div>
+<div class=c><h4 style="margin-top:0">Logo struk</h4><label class=ck><input type=checkbox id=lo>Cetak logo di bagian atas struk</label>
+<div class=row><button class="btn g" onclick="lgf.click()">Pilih gambar</button><button class="btn g" onclick="saveCfg();cfg.lg='';cfg.lo=0;save();vP()">Hapus logo</button></div><input id=lgf type=file accept="image/*" hidden onchange="logoSet(this.files[0])">
+<div class=row><div>Ukuran<select id=lz onchange=logoPrev()><option value=40>Kecil<option value=60>Sedang<option value=80>Besar<option value=100>Lebar penuh</select></div><div>Ketajaman<input id=lt type=range min=60 max=220 oninput=logoPrev()></div></div>
+<label class=ck><input type=checkbox id=li onchange=logoPrev()>Balik warna hitam-putih</label>
+<canvas id=lv style="max-width:100%;border:1px solid #c5ccdf;background:#fff"></canvas><small>Pakai logo hitam-putih berlatar putih agar hasil cetak jelas. Gambar berlatar gelap bisa dibalik dengan "Balik warna".</small></div>
 <div class=c><h4 style="margin-top:0">Pengguna</h4>${cfg.users.map((u,i)=>`<div class="row sp"><span>${esc(u.n)} <small>${u.r}</small></span>${u.n==U.n?'':`<button class="btn r f0" onclick="delu(${i})">Hapus</button>`}</div>`).join('')}<div class=row><input id=un placeholder=Nama><input id=up type=password inputmode=numeric placeholder=PIN><select id=ur><option value=kasir>Kasir<option value=admin>Admin</select></div><button class="btn g" onclick=addu()>Tambah / ubah PIN</button></div><div class=c><h4 style="margin-top:0">Data</h4><div class=row><button class="btn g" onclick=bak()>Cadangkan</button><button class="btn g" onclick="rs_.click()">Pulihkan</button></div><input id=rs_ type=file accept=.json hidden onchange=res(this.files[0])></div>
-<div class=row><button class=btn onclick="saveCfg();toast('Pengaturan disimpan')">Simpan</button>${ip?'<button class="btn o" onclick="ip.prompt()">Pasang aplikasi</button>':''}</div>`;cm.value=cfg.pm;cw.value=cfg.w}
-function saveCfg(){Object.assign(cfg,{name:cn.value,addr:ca.value,foot:cf.value,pm:cm.value,w:+cw.value});save();hdr()}
+<div class=row><button class=btn onclick="saveCfg();toast('Pengaturan disimpan')">Simpan</button>${ip?'<button class="btn o" onclick="ip.prompt()">Pasang aplikasi</button>':''}</div>`;cm.value=cfg.pm;cw.value=cfg.w;sf.checked=!!cfg.sf;sh.checked=!!cfg.sh;sa.checked=!!cfg.sa;sb.checked=!!cfg.sb;sm.checked=!!cfg.sm;sl.value=cfg.sl;sk.value=cfg.sk;lo.checked=!!cfg.lo;lz.value=cfg.lz;lt.value=cfg.lt;li.checked=!!cfg.li;logoPrev()}
+function saveCfg(){Object.assign(cfg,{name:cn.value,addr:ca.value,foot:cf.value,pm:cm.value,w:+cw.value,sf:+sf.checked,sh:+sh.checked,sa:+sa.checked,sb:+sb.checked,sm:+sm.checked,sl:+sl.value||1,sk:sk.value,lo:+lo.checked,lz:+lz.value,lt:+lt.value,li:+li.checked});save();hdr()}
 function testP(){saveCfg();const s={id:Date.now(),t:Date.now(),it:[{n:'Barang contoh',q:1,h:10000,k:0}],sub:10000,d:0,tot:10000,pay:10000};S.push(s);prn(s.id);S.pop()}
 function bak(){dl('kasirra-cadangan-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({P,S,cfg}),'application/json')}
 async function res(f){if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.P)||!Array.isArray(d.S))throw 0;if(!confirm('Data saat ini akan diganti isi cadangan. Lanjutkan?'))return;
 await clr('p');await clr('s');d.P.forEach(x=>put('p',x));d.S.forEach(x=>put('s',x));P=d.P;S=d.S;Object.assign(cfg,d.cfg||{});save();toast('Data dipulihkan');vP()}catch{toast('File cadangan tidak valid')}}
 
+/* SCANNER & LOGO */
+function beep(){if(!cfg.sb)return;try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOscillator();o.frequency.value=1000;o.connect(a.destination);o.start();o.stop(a.currentTime+.08)}catch{}}
+const limg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(Error('Gambar tidak bisa dibaca'));i.src=src});
+const b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+function raster(im){const full=cfg.w==48?576:384,w=Math.max(8,Math.round(full*cfg.lz/100/8)*8),h=Math.max(1,Math.round(im.height*w/im.width)),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data,bpr=w/8,px=new Uint8Array(w*h),o=[29,118,48,0,bpr&255,bpr>>8,h&255,h>>8];
+for(let i=0;i<w*h;i++){const g=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];px[i]=(g<cfg.lt?1:0)^(cfg.li?1:0)}
+for(let y=0;y<h;y++)for(let b=0;b<bpr;b++){let v=0;for(let k=0;k<8;k++)v=v<<1|px[y*w+b*8+k];o.push(v)}return{bytes:o,w,h,px}}
+async function logoSet(f){if(!f)return;try{saveCfg();const im=await limg(URL.createObjectURL(f)),s=Math.min(1,576/im.width),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);cfg.lg=cv.toDataURL('image/png');cfg.lo=1;save();vP()}catch(e){toast(e.message)}}
+async function logoPrev(){if(!cfg.lg){lv.width=lv.height=0;return}cfg.lt=+lt.value;cfg.lz=+lz.value;cfg.li=+li.checked;const r=raster(await limg(cfg.lg));lv.width=r.w;lv.height=r.h;const x=lv.getContext('2d'),d=x.createImageData(r.w,r.h);r.px.forEach((v,i)=>{const c=v?0:255;d.data.set([c,c,c,255],i*4)});x.putImageData(d,0,0)}
 /* LOGIN */
 const hx=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kasirra:'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const hdr=()=>sn.innerHTML=esc(cfg.name)+(U?' · '+esc(U.n)+' <a href="#" onclick="login();return false" style="color:#fff">Keluar</a>':'');
