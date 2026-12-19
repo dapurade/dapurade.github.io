@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.kasirra.twa",
+        "sha256_cert_fingerprints": ["1F:69:4C:B0:FE:F5:E4:11:53:F0:5D:D8:2D:42:73:DF:39:C4:94:18:42:D3:28:1A:3C:E0:0B:3F:9C:8A:96:69"]
+      }
+    }]
