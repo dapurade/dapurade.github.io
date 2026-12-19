@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "app.netlify.kasirra.twa",
-        "sha256_cert_fingerprints": ["1F:69:4C:B0:FE:F5:E4:11:53:F0:5D:D8:2D:42:73:DF:39:C4:94:18:42:D3:28:1A:3C:E0:0B:3F:9C:8A:96:69"]
+        "package_name": "io.github.dapurade.twa",
+        "sha256_cert_fingerprints": ["4C:2F:97:92:F3:D6:57:4E:19:E3:0F:29:04:DA:4C:F2:98:28:4C:E7:0E:9E:B9:88:B5:56:CA:2F:43:99:04:EF"]
       }
     }]
