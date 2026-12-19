@@ -1,0 +1,16 @@
+KASIRRA - cara pasang di Android
+
+Aplikasi harus dibuka lewat https atau localhost agar bisa dipasang dan memakai Bluetooth/kamera.
+
+Cara A (online, paling mudah)
+1. Unggah semua file di folder ini ke hosting statis gratis (Netlify Drop, GitHub Pages, Cloudflare Pages).
+2. Buka link-nya di Chrome Android > menu titik tiga > "Instal aplikasi".
+3. Setelah terpasang, aplikasi jalan offline. Data tersimpan di HP.
+
+Cara B (lokal tanpa internet)
+1. Pasang Termux, ekstrak folder ini, lalu jalankan: pkg install python && python -m http.server 8080
+2. Buka http://localhost:8080 di Chrome > "Instal aplikasi".
+
+Printer: Pengaturan > Printer. Printer BLE: mode "Bluetooth langsung". Printer Bluetooth klasik: pasang aplikasi RawBT dan pilih mode "RawBT".
+Scanner barcode USB/Bluetooth: cukup pairing, lalu scan saat kursor ada di kolom scan Kasir.
+Cadangkan data rutin lewat Pengaturan > Cadangkan.
