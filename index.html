@@ -294,7 +294,7 @@ for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=M[y][x];if(c==M[y][x+1]&&c=
 let best=fm??0,bp=1e9;if(fm==null)for(let k=0;k<8;k++){ap(k);fmt(k);const p=pen();ap(k);if(p<bp){bp=p;best=k}}
 ap(best);fmt(best);return M}
 /* LISENSI */
-const LIC_URL='https://kasirra-license.kasirra-license.workers.dev',LIC_PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEs4OPavz7+vLReeMDc7XXkrpGD70LEoYxQ4UTW3pE6jiWLngmGYvnY32bXfKH+Y7i1gjXtofPu5mLAOM478FVXQ==';
+const LIC_URL='https://kasirra-license.kasirra-license.workers.dev',LIC_PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGkr2EgxmQkgUCSYX7MsRaTSMRPTnQhIhPDJp22gmXOFnvvme2cwmLa4SBMsmsdUGl+8UnEmZbjr1W2Pf6A9YYw==';
 const startApp=()=>cfg.users.length?login():setup();
 const dev=()=>{let d=localStorage.kasirra_dev;if(!d){d=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.kasirra_dev=d}return d};
 const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(s+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))};
@@ -308,7 +308,7 @@ const n=Date.now()/1000;
 if(n>pl.rc-7*86400){try{const j=await licCall('/verify',L.key);if(j.ok){const p2=await licVerify(j.token);if(p2){localStorage.kasirra_lic=JSON.stringify({key:L.key,token:j.token});pl=p2}}else if(['revoked','in_use','invalid_key','not_activated'].includes(j.error)){localStorage.removeItem('kasirra_lic');licScreen(j.msg||'Lisensi perlu diaktifkan ulang');return false}}catch{}}
 if(n>pl.rc+30*86400){licScreen('Masa verifikasi offline habis. Sambungkan internet lalu buka lagi aplikasi.',true);return false}
 LICP=pl;return true}
-async function doAct(){const k=lk.value.trim();if(k.length<16)return toast('Isi kunci lisensi');try{const j=await licCall('/activate',k);if(!j.ok)return toast(j.msg||'Aktivasi gagal');const pl=await licVerify(j.token);if(!pl)return toast('Token dari server tidak valid');localStorage.kasirra_lic=JSON.stringify({key:k,token:j.token});LICP=pl;if(cfg.name=='Toko Saya'&&pl.n){cfg.name=pl.n;save()}toast('Lisensi aktif');startApp()}catch(e){toast('Tidak bisa terhubung ke server. Cek internet.')}}
+async function doAct(){const k=lk.value.trim();if(k.length<16)return toast('Isi kunci lisensi');try{const j=await licCall('/activate',k);if(!j.ok)return toast(j.msg||('Aktivasi gagal ('+(j.error||'tidak diketahui')+')'));const pl=await licVerify(j.token);if(!pl)return toast('Token dari server tidak valid');localStorage.kasirra_lic=JSON.stringify({key:k,token:j.token});LICP=pl;if(cfg.name=='Toko Saya'&&pl.n){cfg.name=pl.n;save()}toast('Lisensi aktif');startApp()}catch(e){toast('Tidak bisa terhubung ke server. Cek internet.')}}
 async function licNow(){const L=getL();if(!L)return;try{const j=await licCall('/verify',L.key);if(!j.ok)return toast(j.msg||'Lisensi bermasalah');const p=await licVerify(j.token);if(p){localStorage.kasirra_lic=JSON.stringify({key:L.key,token:j.token});LICP=p;saveCfg();toast('Lisensi valid');vP()}}catch{toast('Tidak ada koneksi internet')}}
 /* MULAI */
 const V={H:vH,K:vK,B:vB,C:vC,T:vT,E:()=>vE('E'),F:()=>vE('F'),Q:vQ,X:vX,R:vR,L:vL,P:vP},NVS=['H','K','B','L','P'],T={K:'Kasir',B:'Produk',C:'Kategori',T:'Stok',E:'Pelanggan',F:'Supplier',Q:'Pembelian',X:'Pengeluaran',R:'Riwayat Transaksi',L:'Laporan',P:'Pengaturan'};
