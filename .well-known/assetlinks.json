@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "io.github.dapurade.twa",
-        "sha256_cert_fingerprints": ["4C:2F:97:92:F3:D6:57:4E:19:E3:0F:29:04:DA:4C:F2:98:28:4C:E7:0E:9E:B9:88:B5:56:CA:2F:43:99:04:EF"]
+        "package_name": "id.my.joshkurniawan.kasirra.twa",
+        "sha256_cert_fingerprints": ["D0:FD:5F:CA:B9:2E:2A:FA:BE:83:08:5C:FB:F1:92:EB:47:21:37:A1:53:D3:6F:20:06:51:2F:6E:3F:FF:BE:C5"]
       }
     }]
