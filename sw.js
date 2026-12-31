@@ -1,4 +1,4 @@
-const C='kasirra-v14',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x))))));
-self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+const C='kasirra-v16',FC='kasirra-fonts',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','template-impor-barang.xlsx'],FONT='https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap';
+self.addEventListener('install',e=>{e.waitUntil((async()=>{await (await caches.open(C)).addAll(F);try{const fc=await caches.open(FC),r=await fetch(FONT);if(r.ok){const t=await r.clone().text();await fc.put(FONT,r);const us=[...t.matchAll(/\/\* latin \*\/\s*@font-face\s*\{[^}]*url\((https:[^)]+)\)/g)].map(m=>m[1]);await Promise.all(us.map(u=>fc.add(u).catch(()=>{})))}}catch{}})());self.skipWaiting()});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&x!=FC).map(x=>caches.delete(x))))));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.open(FC).then(async c=>{const r=await c.match(e.request),n=fetch(e.request).then(x=>{if(x.ok||x.type=='opaque')c.put(e.request,x.clone());return x}).catch(()=>r);return r||n}));return}e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
